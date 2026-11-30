@@ -90,7 +90,8 @@ Position prochaine_tete(Snake const& snake)
 //Vérifier la collision avec le corps du serpent
 bool collision_serpent(Snake const& snake, Position pos) 
 {
-    for (int i{1}; i < snake.body.size(); i++) 
+    //- 1 car la tête peut aller sur la case de l'ancienne position de la queue
+    for (int i{1}; i < static_cast<int>(snake.body.size()) - 1; i++) 
     {
         if (snake.body[i] == pos) 
         {
@@ -99,6 +100,7 @@ bool collision_serpent(Snake const& snake, Position pos)
     }
     return false;
 }
+
 
 
 //Faire grandir le serpent
