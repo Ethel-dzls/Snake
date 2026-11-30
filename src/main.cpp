@@ -14,7 +14,7 @@
 
 
 int main() {
-    //On intialise le générateur aléatoire
+    //On initialise le générateur aléatoire
     std::srand(std::time(nullptr));
 
     //Initialisation des éléments du jeu
@@ -45,7 +45,10 @@ int main() {
         terminal_ctrl::clear_screen();
         terminal_ctrl::set_cursor_position(1, 1);
 
-        std::cout << "Snake template\n";
+        //Affiche le plateau
+        draw(plateau, snake, food);
+        //Affiche le score 
+        std::cout << "Score : " << snake.score << '\n';
         std::cout << "Appuyez sur Echap pour quitter\n";
 
         //Pour éviter un démi-tour en plusieurs étapes dans 1 seule frame
@@ -133,8 +136,10 @@ int main() {
             }
         }  
         // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
+
+    std::cout << "Game Over !\n";
 
     terminal_ctrl::restore_default_attributes();
     // Restaure le curseur et efface l'écran avant de quitter

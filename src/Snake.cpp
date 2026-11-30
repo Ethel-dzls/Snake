@@ -4,7 +4,7 @@
 //Serpent initial
 Snake init_snake()
 {
-    std::vector<Position> body_init{ {5, 5}, {5, 6} };
+    std::vector<Position> body_init{ {7, 10}, {7, 11} };
     Direction dir_init {Direction::Up};
     Snake snake_init {body_init, dir_init, 0};
 
