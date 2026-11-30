@@ -1,0 +1,143 @@
+#include <chrono> //pour gérer les durées, vitesse du jeu
+#include <iostream> 
+#include <thread> //pour mettre le programme en pause (sleep_for)
+#include <optional> //si une touche a été préssée ou non
+#include <cstdlib> //pour utiliser std::srand
+#include <ctime> //pour utiliser std::time
+
+#include <terminal_ctrl.hpp> //pour gérer le terminal et récupérer les touches du clavier
+
+#include "Snake.hpp"
+#include "Plateau.hpp"
+#include "Food.hpp"
+#include "Menu.hpp"
+
+
+int main() {
+    //On intialise le générateur aléatoire
+    std::srand(std::time(nullptr));
+
+    //Initialisation des éléments du jeu
+
+    //On initialise le plateau
+    Plateau plateau = menu_dem ();
+
+    //On initialise le serpent
+    Snake snake = init_snake();
+
+    //On initialise la nourriture
+    Position food = spawn_food(plateau, snake);
+
+    // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement
+    // Ce mode raw est automatiquement désactivé à la fin du programme
+    terminal_ctrl::RawModeGuard raw_mode {};
+    terminal_ctrl::save_default_attributes();
+
+    // Cache le curseur pour éviter les clignotements pendant le redessin.
+    terminal_ctrl::set_cursor_visibility(false);
+
+    //Etat du jeu
+    bool running {true};
+
+    while (running == true) 
+    {
+        // Efface l'écran et replace le curseur en haut à gauche
+        terminal_ctrl::clear_screen();
+        terminal_ctrl::set_cursor_position(1, 1);
+
+        std::cout << "Snake template\n";
+        std::cout << "Appuyez sur Echap pour quitter\n";
+
+        //Pour éviter un démi-tour en plusieurs étapes dans 1 seule frame
+        Direction ancienne_direction = snake.direction;
+
+        // Vide toutes les touches en attente sans bloquer la boucle de jeu
+        while (std::optional<terminal_ctrl::KeyCode> const key 
+            { terminal_ctrl::get_key_non_blocking() }) 
+        {
+            //Quitter le jeu
+            if (*key == terminal_ctrl::KeyCode::KEY_ESCAPE) 
+            {
+                running = false;
+            }
+
+            //Déplacer vers le haut sans demi-tour
+            if (*key == terminal_ctrl::KeyCode::KEY_UP && ancienne_direction != Direction::Down) 
+            {
+                changer_dir(snake, Direction::Up);
+            }
+
+            //Déplacer vers le bas sans demi-tour
+            if (*key == terminal_ctrl::KeyCode::KEY_DOWN && ancienne_direction != Direction::Up) 
+            {
+                changer_dir(snake, Direction::Down);
+            }
+
+            //Déplacer vers la gauche sans demi-tour
+            if (*key == terminal_ctrl::KeyCode::KEY_LEFT && ancienne_direction != Direction::Right) 
+            {
+                changer_dir(snake, Direction::Left);
+            }
+
+            //Déplacer vers la droite sans demi-tour
+            if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && ancienne_direction != Direction::Left) 
+            {
+                changer_dir(snake, Direction::Right);
+            }
+        }
+
+        if (running == false)
+        {
+            break;
+        }
+
+
+        //Déplacer le serpent et gérer les collisions
+
+        //Calcul de la prochaine position de la tête
+        Position nv_tete = prochaine_tete(snake);
+
+        //Vérification des collisions
+        if (collision_mur(plateau, nv_tete) == true || collision_serpent(snake, nv_tete) == true)
+        {
+            running = false;
+        }
+
+        //S'il y a pas collision
+        else {
+            //Gestion de la nourriture et déplacement s'il mange
+            if (eat_food(nv_tete, food) == true)
+            {
+                //Vérification de la collision pour la queue (non vérifiée dans le cas où il grandit)
+                if (snake.body [snake.body.size() - 1] == nv_tete)
+                {
+                    running = false;
+                }
+                
+                else 
+                {
+                    grandir_serpent(snake); //fait aussi augmenter le score
+                    food = spawn_food(plateau, snake);
+                }
+            }
+
+            //Déplacement du serpent s'il ne mange pas
+            else 
+            {
+                //Sauvegarde de l'ancienne position de la tête
+                Position ancienne_pos_tete = snake.body[0];
+                //Déplacement du corps
+                snake.body = deplacement_corps(snake.body, ancienne_pos_tete);
+                //On place la tête à sa nouvelle position
+                snake.body[0] = nv_tete;
+            }
+        }  
+        // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+
+    terminal_ctrl::restore_default_attributes();
+    // Restaure le curseur et efface l'écran avant de quitter
+    terminal_ctrl::set_cursor_visibility(true);
+    terminal_ctrl::clear_screen();
+}
