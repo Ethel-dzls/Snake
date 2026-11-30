@@ -16,7 +16,7 @@ struct Position {
 };
 
 
-//Structure du plateau (pas fait)
+//Structure du plateau 
 struct Plateau {
     int width;
     int height;
@@ -59,7 +59,7 @@ Snake init_snake(){
     return snake_init;
 }
 
-//Calcul nouvelle position de la tête
+//Calcul de la nouvelle position de la tête
 Position nv_pos_tete(Position pos_tete, Direction dir){
     if (dir == Direction::Up){
         pos_tete.y -=1;
@@ -171,8 +171,7 @@ void draw (Plateau const& plateau, Snake const& snake, Position const& food)
         }
 
         std::cout << '\n';
-    }
-    
+    }  
 }
 
 
@@ -195,7 +194,7 @@ bool est_sur_serpent(Position pos, Snake const& snake)
 
 
 
-//Génération de nourriture
+//Génération de la nourriture
 Position spawn_food (Plateau const& plateau, Snake const& snake)
 {
     //Ne peut pas être sur un mur (le dernier élément est exclu)
