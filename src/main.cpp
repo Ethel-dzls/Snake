@@ -20,10 +20,40 @@ int main() {
     //Initialisation des éléments du jeu
 
     //On initialise le plateau
-    Plateau plateau = menu_dem ();
+    //On demande si l'utilisateur veut des dimensions personnalisées
+    std::cout << "Voulez-vous choisir les dimensions ?" << "\n"
+    << "1. Oui" << "\n"
+    << "2. Non" << "\n";
+    
+    int choix_d;
+    std::cin >> choix_d;
+    
+    while (std::cin.fail() || (choix_d !=1 && choix_d != 2))
+    {
+        //Pour que le programme ne plante pas si l'utilisateur rentre un truc imprévu
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        
+        std::cout << "Tapez 1 pour oui et 2 pour non" << "\n";
+        std::cin >> choix_d;   
+    }
+
+    Plateau plateau;
+
+    //Si on veut choisir les dimensions :
+    if (choix_d == 1)
+    {
+        plateau = choix_dim ();
+    }
+    
+    // si on veut les dimensions définies : 
+    if (choix_d == 2)
+    {
+       plateau = menu_dem (); 
+    }
 
     //On initialise le serpent
-    Snake snake = init_snake();
+    Snake snake = init_snake(plateau);
 
     //On initialise la nourriture
     Position food = spawn_food(plateau, snake);
@@ -139,10 +169,10 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
 
-    std::cout << "Game Over !\n";
-
     terminal_ctrl::restore_default_attributes();
     // Restaure le curseur et efface l'écran avant de quitter
     terminal_ctrl::set_cursor_visibility(true);
     terminal_ctrl::clear_screen();
+
+    std::cout << "Game Over !\n";
 }

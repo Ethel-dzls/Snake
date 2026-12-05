@@ -3,6 +3,8 @@
 #include <vector>
 #include "Position.hpp"
 
+struct Plateau;
+
 enum class Direction {
     Up,
     Down,
@@ -16,7 +18,7 @@ struct Snake {
     int score{0};
 };
 
-Snake init_snake();
+Snake init_snake(Plateau const& plateau);
 
 Position nv_pos_tete(Position pos_tete, Direction dir);
 

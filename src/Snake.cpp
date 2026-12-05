@@ -1,10 +1,11 @@
 #include "Snake.hpp"
+#include "Plateau.hpp"
 
 
 //Serpent initial
-Snake init_snake()
+Snake init_snake(Plateau const& plateau)
 {
-    std::vector<Position> body_init{ {7, 10}, {7, 11} };
+    std::vector<Position> body_init{ {plateau.width / 2, plateau.height - 3}, {plateau.width / 2, plateau.height - 2} };
     Direction dir_init {Direction::Up};
     Snake snake_init {body_init, dir_init, 0};
 

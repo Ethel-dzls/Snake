@@ -1,5 +1,4 @@
 #include <iostream>
-#include <string>
 
 #include "Menu.hpp"
 
@@ -12,23 +11,26 @@ Plateau menu_dem ()
     << "2. Moyen (20x20)" <<"\n"
     << "3. Grand (30x20)" <<"\n";
 
-    std::string choix;
+    int choix;
 
     std::cin >> choix;
 
-    while (choix != "1" && choix != "2" && choix != "3" ) 
+    while (std::cin.fail() || (choix != 1 && choix != 2 && choix != 3) ) 
     {
+        //Pour que le programme ne plante pas si l'utilisateur rentre un truc imprévu
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        
         std::cout << "Tapez 1, 2 ou 3";
-
         std::cin >> choix;
     }
 
-    if (choix == "1")
+    if (choix == 1)
     {
         return Plateau{15, 15};
     }
 
-    else if (choix == "2")
+    else if (choix == 2)
     {
         return Plateau{20, 20};
     }

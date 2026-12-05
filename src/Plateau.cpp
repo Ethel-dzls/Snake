@@ -65,3 +65,37 @@ bool collision_mur(Plateau const& plateau, Position pos)
 {
     return plateau.est_un_mur(pos);
 }
+
+
+//Choisir si on veut des dimensions personnalisées ou définies
+
+
+//Si on veut choisir les dimensions :
+Plateau choix_dim ()
+{
+    int largeur;
+    std::cin >> largeur;
+
+    while (std::cin.fail() || largeur < 10)
+    {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        std::cout << "Entrez une largeur valide (minimum 10) : ";
+        std::cin >> largeur;
+    }
+    
+    int hauteur;
+    std::cin >> hauteur;
+
+    while (std::cin.fail() || hauteur < 10)
+    {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        std::cout << "Entrez une hauteur valide (minimum 10) : ";
+        std::cin >> hauteur;
+    }
+
+    return {largeur, hauteur};
+}

@@ -21,3 +21,5 @@ struct Plateau {
 void draw(Plateau const& plateau, Snake const& snake, Position const& food);
 
 bool collision_mur(Plateau const& plateau, Position pos);
+
+Plateau choix_dim ();
