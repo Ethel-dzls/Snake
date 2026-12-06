@@ -12,7 +12,6 @@
 #include "Food.hpp"
 #include "Menu.hpp"
 
-
 int main() {
     //On initialise le générateur aléatoire
     std::srand(std::time(nullptr));
@@ -20,10 +19,12 @@ int main() {
     //Initialisation des éléments du jeu
 
     //On initialise le plateau
+
+    //Murs extérieurs
     //On demande si l'utilisateur veut des dimensions personnalisées
-    std::cout << "Voulez-vous choisir les dimensions ?" << "\n"
+    std::cout << "Voulez-vous choisir vos propres dimensions ?" << "\n"
     << "1. Oui" << "\n"
-    << "2. Non" << "\n";
+    << "2. Non, choisir parmi celles proposees" << "\n";
     
     int choix_d;
     std::cin >> choix_d;
@@ -38,20 +39,83 @@ int main() {
         std::cin >> choix_d;   
     }
 
+
+    //On demande si l'utilisateur veut des murs intérieurs
+    std::cout << "Voulez-vous des murs intérieurs ?" << "\n"
+    << "1. Oui" << "\n"
+    << "2. Non" << "\n";
+    
+    int obstacles;
+    std::cin >> obstacles;
+
+    while (std::cin.fail() || (obstacles !=1 && obstacles != 2))
+    {
+        //Pour que le programme ne plante pas si l'utilisateur rentre un truc imprévu
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        
+        std::cout << "Tapez 1 pour oui et 2 pour non" << "\n";
+        std::cin >> obstacles;   
+    }
+
+
     Plateau plateau;
 
-    //Si on veut choisir les dimensions :
-    if (choix_d == 1)
+    //Plateau avec murs intérieurs :
+    if (obstacles == 1)
     {
-        plateau = choix_dim ();
-    }
-    
-    // si on veut les dimensions définies : 
-    if (choix_d == 2)
-    {
-       plateau = menu_dem (); 
+        //Choix du niveau de difficulté
+        std::cout << "Quel niveau de difficulté voulez-vous ?" << "\n"
+        << "1. Facile" << "\n"
+        << "2. Moyen" << "\n"
+        << "3. Difficile" << "\n";    
+            
+        int niveau;
+        std::cin >> niveau;
+            
+        while (std::cin.fail() || (niveau !=1 && niveau != 2 && niveau !=3))
+        {
+            //Pour que le programme ne plante pas si l'utilisateur rentre un truc imprévu
+            std::cin.clear();
+            std::cin.ignore(1000, '\n');
+                
+            std::cout << "Tapez 1, 2 ou 3 : " << "\n";
+            std::cin >> niveau;   
+        }
+        
+        //Dimensions personnalisées :
+        if (choix_d == 1)
+        {
+            plateau = choix_dim();
+            mur_interieurs_aleatoires(plateau, niveau);
+        }
+
+        //Dimensions du menu
+        else 
+        {
+            plateau = menu_dem();
+            mur_interieurs(plateau, niveau);
+        }
     }
 
+    
+    //Plateau sans murs intérieurs : 
+    else
+    {
+        //Dimensions personnalisées 
+        if (choix_d == 1)
+        {
+            plateau = choix_dim();
+        }
+
+        //Dimensions du menu
+        else 
+        {
+            plateau = menu_dem();
+        }
+    }
+
+    
     //On initialise le serpent
     Snake snake = init_snake(plateau);
 

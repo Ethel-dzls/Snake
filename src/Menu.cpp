@@ -9,7 +9,7 @@ Plateau menu_dem ()
     << "Choisissez la taille du plateau :" <<"\n"
     << "1. Petit (15x15)" <<"\n"
     << "2. Moyen (20x20)" <<"\n"
-    << "3. Grand (30x20)" <<"\n";
+    << "3. Grand (20x30)" <<"\n";
 
     int choix;
 
@@ -37,6 +37,6 @@ Plateau menu_dem ()
 
     else
     {
-        return Plateau{30, 20};
+        return Plateau{20, 30};
     }
 }

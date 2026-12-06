@@ -1,3 +1,5 @@
+#include <vector>
+
 #include "Snake.hpp"
 #include "Plateau.hpp"
 

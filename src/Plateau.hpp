@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Position.hpp"
 
 struct Snake;
@@ -8,13 +10,28 @@ struct Snake;
 struct Plateau {
     int width;
     int height;
+    std::vector<Position> murs{};
 
-    //x augmente vers la droite, y augmente vers le bas
     bool est_un_mur(Position pos) const {
-        return pos.x == 0 || pos.x == width - 1 ||
-               pos.y == 0 || pos.y == height - 1 ||
-               pos.x < 0 || pos.x >= width ||
-               pos.y < 0 || pos.y >= height;
+        // Vérification des bordures
+        if (pos.x == 0 || pos.x == width - 1 ||
+            pos.y == 0 || pos.y == height - 1 ||
+            pos.x < 0 || pos.x >= width ||
+            pos.y < 0 || pos.y >= height)
+        {
+            return true;
+        }
+
+        // Vérification des murs intérieurs
+        for (Position mur : murs)
+        {
+            if (pos == mur)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 };
 
@@ -22,4 +39,12 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food);
 
 bool collision_mur(Plateau const& plateau, Position pos);
 
+
+
+//Les améliorations 
+
 Plateau choix_dim ();
+
+void mur_interieurs(Plateau& plateau, int niveau);
+
+void mur_interieurs_aleatoires(Plateau& plateau, int niveau);
