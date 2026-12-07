@@ -130,6 +130,10 @@ int main() {
     // Cache le curseur pour éviter les clignotements pendant le redessin.
     terminal_ctrl::set_cursor_visibility(false);
 
+
+    //Pour savoir si la partie est en pause ou non
+    bool pause = false;
+
     //Etat du jeu
     bool running {true};
 
@@ -145,6 +149,14 @@ int main() {
         std::cout << "Score : " << snake.score << '\n';
         std::cout << "Appuyez sur Echap pour quitter\n";
 
+
+        //Si le jeu est en pause
+        if (pause == true)
+        {
+            std::cout << "PAUSE - Appuyez sur ESPACE pour reprendre\n";
+        }
+
+
         //Pour éviter un démi-tour en plusieurs étapes dans 1 seule frame
         Direction ancienne_direction = snake.direction;
 
@@ -158,28 +170,38 @@ int main() {
                 running = false;
             }
 
-            //Déplacer vers le haut sans demi-tour
-            if (*key == terminal_ctrl::KeyCode::KEY_UP && ancienne_direction != Direction::Down) 
+            //Mettre en pause 
+            if (*key == terminal_ctrl::KeyCode::KEY_SPACE) 
             {
-                changer_dir(snake, Direction::Up);
+                pause = !pause;
             }
 
-            //Déplacer vers le bas sans demi-tour
-            if (*key == terminal_ctrl::KeyCode::KEY_DOWN && ancienne_direction != Direction::Up) 
+            //Si le jeu n'est pas en pause
+            if (pause == false) 
             {
-                changer_dir(snake, Direction::Down);
-            }
+                //Déplacer vers le haut sans demi-tour
+                if (*key == terminal_ctrl::KeyCode::KEY_UP && ancienne_direction != Direction::Down) 
+                {
+                    changer_dir(snake, Direction::Up);
+                }
 
-            //Déplacer vers la gauche sans demi-tour
-            if (*key == terminal_ctrl::KeyCode::KEY_LEFT && ancienne_direction != Direction::Right) 
-            {
-                changer_dir(snake, Direction::Left);
-            }
+                //Déplacer vers le bas sans demi-tour
+                if (*key == terminal_ctrl::KeyCode::KEY_DOWN && ancienne_direction != Direction::Up) 
+                {
+                    changer_dir(snake, Direction::Down);
+                }
 
-            //Déplacer vers la droite sans demi-tour
-            if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && ancienne_direction != Direction::Left) 
-            {
-                changer_dir(snake, Direction::Right);
+                //Déplacer vers la gauche sans demi-tour
+                if (*key == terminal_ctrl::KeyCode::KEY_LEFT && ancienne_direction != Direction::Right) 
+                {
+                    changer_dir(snake, Direction::Left);
+                }
+
+                //Déplacer vers la droite sans demi-tour
+                if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && ancienne_direction != Direction::Left) 
+                {
+                    changer_dir(snake, Direction::Right);
+                }
             }
         }
 
@@ -188,47 +210,51 @@ int main() {
             break;
         }
 
-
-        //Déplacer le serpent et gérer les collisions
-
-        //Calcul de la prochaine position de la tête
-        Position nv_tete = prochaine_tete(snake);
-
-        //Vérification des collisions
-        if (collision_mur(plateau, nv_tete) == true || collision_serpent(snake, nv_tete) == true)
+        //Si le jeu n'est pas en pause
+        if (pause == false)
         {
-            running = false;
-        }
+            //Déplacer le serpent et gérer les collisions
 
-        //S'il y a pas collision
-        else {
-            //Gestion de la nourriture et déplacement s'il mange
-            if (eat_food(nv_tete, food) == true)
+            //Calcul de la prochaine position de la tête
+            Position nv_tete = prochaine_tete(snake);
+
+            //Vérification des collisions
+            if (collision_mur(plateau, nv_tete) == true || collision_serpent(snake, nv_tete) == true)
             {
-                //Vérification de la collision pour la queue (non vérifiée dans le cas où il grandit)
-                if (snake.body [snake.body.size() - 1] == nv_tete)
+                running = false;
+            }
+
+            //S'il y a pas collision
+            else {
+                //Gestion de la nourriture et déplacement s'il mange
+                if (eat_food(nv_tete, food) == true)
                 {
-                    running = false;
+                    //Vérification de la collision pour la queue (non vérifiée dans le cas où il grandit)
+                    if (snake.body [snake.body.size() - 1] == nv_tete)
+                    {
+                        running = false;
+                    }
+                    
+                    else 
+                    {
+                        grandir_serpent(snake); //fait aussi augmenter le score
+                        food = spawn_food(plateau, snake);
+                    }
                 }
-                
+
+                //Déplacement du serpent s'il ne mange pas
                 else 
                 {
-                    grandir_serpent(snake); //fait aussi augmenter le score
-                    food = spawn_food(plateau, snake);
+                    //Sauvegarde de l'ancienne position de la tête
+                    Position ancienne_pos_tete = snake.body[0];
+                    //Déplacement du corps
+                    snake.body = deplacement_corps(snake.body, ancienne_pos_tete);
+                    //On place la tête à sa nouvelle position
+                    snake.body[0] = nv_tete;
                 }
-            }
+            }  
+        }
 
-            //Déplacement du serpent s'il ne mange pas
-            else 
-            {
-                //Sauvegarde de l'ancienne position de la tête
-                Position ancienne_pos_tete = snake.body[0];
-                //Déplacement du corps
-                snake.body = deplacement_corps(snake.body, ancienne_pos_tete);
-                //On place la tête à sa nouvelle position
-                snake.body[0] = nv_tete;
-            }
-        }  
         // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
     }
