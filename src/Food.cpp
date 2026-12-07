@@ -1,5 +1,5 @@
 #include <vector>
-#include <cstdlib>
+#include <cstdlib> //Pour utliser std::rand()
 
 #include "Food.hpp"
 

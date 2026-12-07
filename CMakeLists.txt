@@ -19,6 +19,7 @@ add_executable(snake
     src/Snake.cpp
     src/Food.cpp
     src/Menu.cpp
+    src/Modificateurs.cpp
 )
 target_compile_features(snake PRIVATE cxx_std_20)
 
