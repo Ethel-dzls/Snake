@@ -4,7 +4,7 @@
 #include "Food.hpp"
 
 
-//Pour que le nourriture ne soit pas sur une case occupée par le serpent
+//Pour que la nourriture ne soit pas sur une case occupée par le serpent
 bool est_sur_serpent(Position pos, Snake const& snake)
 {
     for (int k{0}; k < snake.body.size(); k++)

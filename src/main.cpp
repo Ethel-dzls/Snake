@@ -11,6 +11,7 @@
 #include "Plateau.hpp"
 #include "Food.hpp"
 #include "Menu.hpp"
+#include "Modificateurs.hpp"
 
 int main() {
     //On initialise le générateur aléatoire
@@ -122,6 +123,19 @@ int main() {
     //On initialise la nourriture
     Position food = spawn_food(plateau, snake);
 
+    //On initialise les modificateurs
+    int type_modif = -1;
+    Position modif{0, 0};
+    bool modif_present = false;
+
+    int modif_actif = -1;
+    std::chrono::steady_clock::time_point fin_modif;
+
+    // Premier délai avant apparition
+    std::chrono::steady_clock::time_point prochain_spawn_modif =
+    std::chrono::steady_clock::now() + std::chrono::seconds(10 + std::rand() % 11);
+
+
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement
     // Ce mode raw est automatiquement désactivé à la fin du programme
     terminal_ctrl::RawModeGuard raw_mode {};
@@ -133,6 +147,12 @@ int main() {
 
     //Pour savoir si la partie est en pause ou non
     bool pause = false;
+    //On stocke le temps du début de la pause
+    std::chrono::steady_clock::time_point debut_pause;
+
+
+    //Temps entre chaque frame
+    int delai = 200;
 
     //Etat du jeu
     bool running {true};
@@ -144,7 +164,7 @@ int main() {
         terminal_ctrl::set_cursor_position(1, 1);
 
         //Affiche le plateau
-        draw(plateau, snake, food);
+        draw(plateau, snake, food, modif, type_modif, modif_present);
         //Affiche le score 
         std::cout << "Score : " << snake.score << '\n';
         std::cout << "Appuyez sur Echap pour quitter\n";
@@ -170,10 +190,27 @@ int main() {
                 running = false;
             }
 
-            //Mettre en pause 
-            if (*key == terminal_ctrl::KeyCode::KEY_SPACE) 
+            //Mettre en pause et stopper le temps du jeu
+            if (*key == terminal_ctrl::KeyCode::KEY_SPACE)
             {
-                pause = !pause;
+                if (pause == false)
+                {
+                    pause = true;
+                    debut_pause = std::chrono::steady_clock::now();
+                }
+                else
+                {
+                    pause = false;
+
+                    if (modif_actif != -1)
+                    {
+                        //On décale le temps de jeu sans compter la pause
+                        fin_modif += std::chrono::steady_clock::now() - debut_pause;
+                    }
+
+                    // On décale aussi la prochaine apparition du modificateur
+                    prochain_spawn_modif += std::chrono::steady_clock::now() - debut_pause;
+                }
             }
 
             //Si le jeu n'est pas en pause
@@ -213,31 +250,96 @@ int main() {
         //Si le jeu n'est pas en pause
         if (pause == false)
         {
+            // Apparition d'un nouveau modificateur
+            if (modif_present == false && modif_actif == -1 && std::chrono::steady_clock::now() >= prochain_spawn_modif)
+            {
+                type_modif = choix_modif();
+                modif = spawn_modif(plateau, snake, food);
+                modif_present = true;
+            }
+
+
             //Déplacer le serpent et gérer les collisions
 
             //Calcul de la prochaine position de la tête
             Position nv_tete = prochaine_tete(snake);
 
-            //Vérification des collisions
-            if (collision_mur(plateau, nv_tete) == true || collision_serpent(snake, nv_tete) == true)
+            //Si le serpent a mangé le modificateur
+            if (modif_present == true && eat_modif(nv_tete, modif) == true)
             {
-                running = false;
+                modif_actif = type_modif;
+                fin_modif = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+                modif_present = false;
+                
+                if (type_modif == 2)
+                {
+                    effet_ralentisseur(delai);
+                }
+
+                prochain_spawn_modif = std::chrono::steady_clock::now() + std::chrono::seconds(10 + std::rand() % 11);
+            }
+
+            //Pour que l'effet dure 20 secondes
+            if (modif_actif != -1 && std::chrono::steady_clock::now() >= fin_modif)
+            {
+                if (modif_actif == 2)
+                {
+                    delai = 200;
+                }
+                modif_actif = -1;
+            }
+
+            //Vérification des collisions avec l'effet fantôme
+            if (modif_actif == 1)
+            {
+                // Le fantôme traverse les murs intérieurs et son corps mais pas les bordures extérieures
+                if (nv_tete.x <= 0 || nv_tete.x >= plateau.width - 1 ||
+                    nv_tete.y <= 0 || nv_tete.y >= plateau.height - 1)
+                {
+                    running = false;
+                }
+            }
+
+            //S'il y a collision sans l'effet fantôme
+            else
+            {
+                if (collision_mur(plateau, nv_tete) == true ||
+                    collision_serpent(snake, nv_tete) == true)
+                {
+                    running = false;
+                }
             }
 
             //S'il y a pas collision
-            else {
+            if (running != false) 
+            {
                 //Gestion de la nourriture et déplacement s'il mange
                 if (eat_food(nv_tete, food) == true)
                 {
-                    //Vérification de la collision pour la queue (non vérifiée dans le cas où il grandit)
-                    if (snake.body [snake.body.size() - 1] == nv_tete)
+                    if (snake.body[snake.body.size() - 1] == nv_tete && modif_actif != 0)
                     {
                         running = false;
                     }
-                    
+
                     else 
                     {
-                        grandir_serpent(snake); //fait aussi augmenter le score
+                        // Si le serpent possède l'effet Gèle
+                        if (modif_actif == 0)
+                        {
+                            snake.score++;
+
+                            Position ancienne_pos_tete = snake.body[0];
+                            snake.body = deplacement_corps(snake.body, ancienne_pos_tete);
+                            snake.body[0] = nv_tete;
+                        }
+
+                        // Sinon, il grandit normalement
+                        else
+                        {
+                            grandir_serpent(snake);
+                        }
+
+                        // On génère une nouvelle nourriture
                         food = spawn_food(plateau, snake);
                     }
                 }
@@ -252,11 +354,11 @@ int main() {
                     //On place la tête à sa nouvelle position
                     snake.body[0] = nv_tete;
                 }
-            }  
+            } 
         }
 
         // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
-        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        std::this_thread::sleep_for(std::chrono::milliseconds(delai));
     }
 
     terminal_ctrl::restore_default_attributes();

@@ -14,7 +14,7 @@
 // * représente la nourriture
 
 //Elle prend en compte les améliorations (murs intérieurs) 
-void draw(Plateau const& plateau, Snake const& snake, Position const& food)
+void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present)
 {
     std::vector<std::vector<char>> grille(
         plateau.height,
@@ -40,6 +40,7 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food)
         grille[mur.y][mur.x] = '#';
     }
 
+
     // Dessiner le serpent
     grille[snake.body[0].y][snake.body[0].x] = 'O';
 
@@ -48,8 +49,29 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food)
         grille[snake.body[i].y][snake.body[i].x] = 'o';
     }
 
+
     // Dessiner la nourriture
     grille[food.y][food.x] = '*';
+
+
+    // Dessiner le modificateur s'il est présent
+    //G = gèle, F = fantôme et R = ralentisseur
+    if (modif_present == true)
+    {
+        if (type_modif == 0)
+        {
+            grille[modif.y][modif.x] = 'G';
+        }
+        else if (type_modif == 1)
+        {
+            grille[modif.y][modif.x] = 'F';
+        }
+        else if (type_modif == 2)
+        {
+            grille[modif.y][modif.x] = 'R';
+        }
+    }
+
 
     // Afficher la grille
     for (int j{0}; j < plateau.height; j++)
