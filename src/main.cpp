@@ -12,6 +12,8 @@
 #include "Food.hpp"
 #include "Menu.hpp"
 #include "Modificateurs.hpp"
+#include "Scores.hpp"
+
 
 int main() {
     //On initialise le générateur aléatoire
@@ -159,7 +161,7 @@ int main() {
 
     while (running == true) 
     {
-        // Efface l'écran et replace le curseur en haut à gauche
+        //Efface l'écran et replace le curseur en haut à gauche
         terminal_ctrl::clear_screen();
         terminal_ctrl::set_cursor_position(1, 1);
 
@@ -367,4 +369,10 @@ int main() {
     terminal_ctrl::clear_screen();
 
     std::cout << "Game Over !\n";
+
+    //Gestion des scores
+    std::vector<int> scores = lire_scores();
+    sauvegarder_score(snake.score, scores);
+    trier_scores(scores);
+    afficher_scores(snake.score, scores);
 }
