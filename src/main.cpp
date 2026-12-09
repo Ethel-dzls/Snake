@@ -118,6 +118,25 @@ int main() {
         }
     }
 
+
+    //Vitesse réglable
+    std::cout << "Quel délai voulez-vous (minimum 50 et maximum 1000)" << "\n"
+    << "(150ms correspond à une vitesse classique)" << "\n"
+    << "(Attention plus la valeur est petite, plus le serpent est rapide)" << "\n";
+    
+    int vitesse;
+    std::cin >> vitesse;
+    
+    while (std::cin.fail() || (vitesse < 50 || vitesse > 1000))
+    {
+        //Pour que le programme ne plante pas si l'utilisateur rentre un truc imprévu
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+        
+        std::cout << "Rentrez un entier entre 50 et 1000 : " << "\n";
+        std::cin >> vitesse;   
+    }
+
     
     //On initialise le serpent
     Snake snake = init_snake(plateau);
@@ -134,8 +153,7 @@ int main() {
     std::chrono::steady_clock::time_point fin_modif;
 
     // Premier délai avant apparition
-    std::chrono::steady_clock::time_point prochain_spawn_modif =
-    std::chrono::steady_clock::now() + std::chrono::seconds(10 + std::rand() % 11);
+    std::chrono::steady_clock::time_point prochain_spawn_modif = std::chrono::steady_clock::now() + std::chrono::seconds(10 + std::rand() % 11);
 
 
     // Active le mode "raw" du terminal sous Linux et MacOS pour lire les touches sans appuyer sur Entrée. Sous Windows, ne fait rien car _getch() lit déjà les touches directement
@@ -154,7 +172,7 @@ int main() {
 
 
     //Temps entre chaque frame
-    int delai = 200;
+    int delai = vitesse;
 
     //Etat du jeu
     bool running {true};
@@ -286,7 +304,7 @@ int main() {
             {
                 if (modif_actif == 2)
                 {
-                    delai = 200;
+                    delai = vitesse;
                 }
                 modif_actif = -1;
             }
