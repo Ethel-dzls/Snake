@@ -21,6 +21,7 @@ add_executable(snake
     src/Menu.cpp
     src/Modificateurs.cpp
     src/Scores.cpp
+    src/Enemy.cpp
 )
 target_compile_features(snake PRIVATE cxx_std_20)
 
