@@ -35,7 +35,7 @@ struct Plateau {
     }
 };
 
-void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present);
+void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present, Position const& enemy, bool enemy_present);
 
 bool collision_mur(Plateau const& plateau, Position pos);
 

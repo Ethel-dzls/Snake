@@ -8,13 +8,15 @@
 
 //Affichage du plateau de jeu + Déplacement en temps réel
 
-// _ et | représentent les murs
+// # représente les murs
 // O représente la tête du serpent
 // o représente le corps du serpent
 // * représente la nourriture
+// Les modificateurs sont : 'G' = gèle, 'F' = fantôme et 'R' = ralentisseur
+// 'X' représente l'ennemi
 
 //Elle prend en compte les améliorations (murs intérieurs) 
-void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present)
+void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present, Position const& enemy, bool enemy_present)
 {
     std::vector<std::vector<char>> grille(
         plateau.height,
@@ -40,7 +42,7 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
         grille[mur.y][mur.x] = '#';
     }
 
-
+    
     // Dessiner le serpent
     grille[snake.body[0].y][snake.body[0].x] = 'O';
 
@@ -70,6 +72,13 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
         {
             grille[modif.y][modif.x] = 'R';
         }
+    }
+
+
+    // Dessiner l'ennemi s'il est présent
+    if (enemy_present == true)
+    {
+        grille[enemy.y][enemy.x] = 'X';
     }
 
 

@@ -13,6 +13,7 @@
 #include "Menu.hpp"
 #include "Modificateurs.hpp"
 #include "Scores.hpp"
+#include "Enemy.hpp"
 
 
 int main() {
@@ -144,6 +145,11 @@ int main() {
     //On initialise la nourriture
     Position food = spawn_food(plateau, snake);
 
+    //On initalise l'ennemi
+    Position enemy{0, 0};
+    bool enemy_present = false;
+    std::chrono::steady_clock::time_point apparition_enemy = std::chrono::steady_clock::now() + std::chrono::seconds(15);
+
     //On initialise les modificateurs
     int type_modif = -1;
     Position modif{0, 0};
@@ -184,7 +190,7 @@ int main() {
         terminal_ctrl::set_cursor_position(1, 1);
 
         //Affiche le plateau
-        draw(plateau, snake, food, modif, type_modif, modif_present);
+        draw(plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present);
         //Affiche le score 
         std::cout << "Score : " << snake.score << '\n';
         std::cout << "Appuyez sur Echap pour quitter\n";
@@ -230,6 +236,12 @@ int main() {
 
                     // On décale aussi la prochaine apparition du modificateur
                     prochain_spawn_modif += std::chrono::steady_clock::now() - debut_pause;
+
+                    // On décale aussi l'apparition de l'ennemi
+                    if (enemy_present == false)
+                    {
+                        apparition_enemy += std::chrono::steady_clock::now() - debut_pause;
+                    }
                 }
             }
 
@@ -279,10 +291,24 @@ int main() {
             }
 
 
+            // Apparition de l'ennemi après 15 secondes
+            if (enemy_present == false &&
+                std::chrono::steady_clock::now() >= apparition_enemy)
+            {
+                enemy = spawn_enemy(plateau, snake, food, modif, modif_present);
+                enemy_present = true;
+            }
+
+
             //Déplacer le serpent et gérer les collisions
 
             //Calcul de la prochaine position de la tête
             Position nv_tete = prochaine_tete(snake);
+            // Vérification de la collision avec l'ennemi
+            if (enemy_present == true && nv_tete == enemy)
+            {
+                running = false;
+            }
 
             //Si le serpent a mangé le modificateur
             if (modif_present == true && eat_modif(nv_tete, modif) == true)
@@ -375,7 +401,20 @@ int main() {
                     snake.body[0] = nv_tete;
                 }
             } 
+
+            // Déplacement de l'ennemi
+            if (enemy_present == true && running == true)
+            {
+                enemy = deplacement_enemy(plateau, enemy);
+
+                // Vérification de la collision avec le serpent
+                if (collision_enemy(enemy, snake) == true)
+                {
+                    running = false;
+                }
+            }
         }
+        
 
         // Simule une frame avec une pause: ajustez la durée pour changer la vitesse du jeu
         std::this_thread::sleep_for(std::chrono::milliseconds(delai));
