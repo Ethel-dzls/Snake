@@ -105,7 +105,6 @@ bool collision_serpent(Snake const& snake, Position pos)
 }
 
 
-
 //Faire grandir le serpent
 void grandir_serpent(Snake& snake)
 {
@@ -113,4 +112,33 @@ void grandir_serpent(Snake& snake)
 
     snake.body.insert(snake.body.begin(), nouvelle_tete);
     snake.score++;
+}
+
+
+//Murs extérieurs traversables
+void teleportation (Position& nv_pos_tete, Plateau const& plateau)
+{
+    //Traverse le mur de gauche
+    if (nv_pos_tete.x == 0)
+    {
+        nv_pos_tete.x = plateau.width - 2;
+    }
+
+    //Traverse le mur de droite
+    if (nv_pos_tete.x == plateau.width - 1)
+    {
+        nv_pos_tete.x = 1;
+    }
+
+    //Traverse le mur du haut
+    if (nv_pos_tete.y == 0)
+    {
+        nv_pos_tete.y = plateau.height - 2;
+    }
+
+    //Traverse le mur du bas
+    if (nv_pos_tete.y == plateau.height - 1)
+    {
+        nv_pos_tete.y = 1;
+    }
 }

@@ -36,3 +36,5 @@ Position prochaine_tete(Snake const& snake);
 bool collision_serpent(Snake const& snake, Position pos);
 
 void grandir_serpent(Snake& snake);
+
+void teleportation (Position& nv_pos_tete, Plateau const& plateau);

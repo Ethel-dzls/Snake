@@ -304,6 +304,8 @@ int main() {
 
             //Calcul de la prochaine position de la tête
             Position nv_tete = prochaine_tete(snake);
+            teleportation(nv_tete, plateau);
+
             // Vérification de la collision avec l'ennemi
             if (enemy_present == true && nv_tete == enemy)
             {
@@ -338,9 +340,8 @@ int main() {
             //Vérification des collisions avec l'effet fantôme
             if (modif_actif == 1)
             {
-                // Le fantôme traverse les murs intérieurs et son corps mais pas les bordures extérieures
-                if (nv_tete.x <= 0 || nv_tete.x >= plateau.width - 1 ||
-                    nv_tete.y <= 0 || nv_tete.y >= plateau.height - 1)
+                // Le fantôme traverse les murs intérieurs et son corps
+                if (collision_mur(plateau, nv_tete) == true || collision_serpent(snake, nv_tete) == true)
                 {
                     running = false;
                 }
