@@ -138,6 +138,24 @@ int main() {
         std::cin >> vitesse;   
     }
 
+
+    // Choix des contrôles
+    std::cout << "Choisissez vos controles :" << "\n"
+            << "1. Fleches directionnelles" << "\n"
+            << "2. ZQSD" << "\n";
+
+    int choix_controles;
+    std::cin >> choix_controles;
+
+    while (std::cin.fail() || (choix_controles != 1 && choix_controles != 2))
+    {
+        std::cin.clear();
+        std::cin.ignore(1000, '\n');
+
+        std::cout << "Tapez 1 pour les fleches ou 2 pour ZQSD" << "\n";
+        std::cin >> choix_controles;
+    }
+
     
     //On initialise le serpent
     Snake snake = init_snake(plateau);
@@ -248,29 +266,61 @@ int main() {
             //Si le jeu n'est pas en pause
             if (pause == false) 
             {
-                //Déplacer vers le haut sans demi-tour
-                if (*key == terminal_ctrl::KeyCode::KEY_UP && ancienne_direction != Direction::Down) 
+                //Si le joueur a choisi les flèches directionnelles
+                if (choix_controles == 1)
                 {
-                    changer_dir(snake, Direction::Up);
+                    //Déplacer vers le haut sans demi-tour
+                    if (*key == terminal_ctrl::KeyCode::KEY_UP && ancienne_direction != Direction::Down) 
+                    {
+                        changer_dir(snake, Direction::Up);
+                    }
+
+                    //Déplacer vers le bas sans demi-tour
+                    if (*key == terminal_ctrl::KeyCode::KEY_DOWN && ancienne_direction != Direction::Up) 
+                    {
+                        changer_dir(snake, Direction::Down);
+                    }
+
+                    //Déplacer vers la gauche sans demi-tour
+                    if (*key == terminal_ctrl::KeyCode::KEY_LEFT && ancienne_direction != Direction::Right) 
+                    {
+                        changer_dir(snake, Direction::Left);
+                    }
+
+                    //Déplacer vers la droite sans demi-tour
+                    if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && ancienne_direction != Direction::Left) 
+                    {
+                        changer_dir(snake, Direction::Right);
+                    }
                 }
 
-                //Déplacer vers le bas sans demi-tour
-                if (*key == terminal_ctrl::KeyCode::KEY_DOWN && ancienne_direction != Direction::Up) 
+                //Si le joueur a choisi ZQSD
+                else
                 {
-                    changer_dir(snake, Direction::Down);
-                }
+                    //Déplacer vers le haut sans demi-tour
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_Z || *key == terminal_ctrl::KeyCode::KEY_z) && ancienne_direction != Direction::Down) 
+                    {
+                        changer_dir(snake, Direction::Up);
+                    }
 
-                //Déplacer vers la gauche sans demi-tour
-                if (*key == terminal_ctrl::KeyCode::KEY_LEFT && ancienne_direction != Direction::Right) 
-                {
-                    changer_dir(snake, Direction::Left);
-                }
+                    //Déplacer vers le bas sans demi-tour
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_S || *key == terminal_ctrl::KeyCode::KEY_s) && ancienne_direction != Direction::Up) 
+                    {
+                        changer_dir(snake, Direction::Down);
+                    }
 
-                //Déplacer vers la droite sans demi-tour
-                if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && ancienne_direction != Direction::Left) 
-                {
-                    changer_dir(snake, Direction::Right);
-                }
+                    //Déplacer vers la gauche sans demi-tour
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_Q || *key == terminal_ctrl::KeyCode::KEY_q) && ancienne_direction != Direction::Right) 
+                    {
+                        changer_dir(snake, Direction::Left);
+                    }
+
+                    //Déplacer vers la droite sans demi-tour
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_D || *key == terminal_ctrl::KeyCode::KEY_d) && ancienne_direction != Direction::Left) 
+                    {
+                        changer_dir(snake, Direction::Right);
+                    }
+                }                
             }
         }
 
