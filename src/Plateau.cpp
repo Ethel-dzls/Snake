@@ -1,9 +1,17 @@
 #include <iostream>
 #include <vector>
 #include <cstdlib>
+#include <string>
 
 #include "Plateau.hpp"
 #include "Snake.hpp"
+
+
+const std::string VERT = "\033[32m";
+const std::string ORANGE = "\033[38;5;208m";
+const std::string ROUGE = "\033[31m";
+const std::string ROSE = "\033[38;5;213m";
+const std::string NORMAL = "\033[0m";
 
 
 //Affichage du plateau de jeu + Déplacement en temps réel
@@ -16,13 +24,35 @@
 // 'X' représente l'ennemi
 
 //Elle prend en compte les améliorations (murs intérieurs) 
-void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present, Position const& enemy, bool enemy_present)
+void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present, Position const& enemy, bool enemy_present, int niveau)
 {
     std::vector<std::vector<char>> grille(
         plateau.height,
         std::vector<char>(plateau.width, ' ')
     );
 
+    //Couleur des murs : 
+    std::string couleur_mur;
+
+    //Murs verts pour le niveau facile
+    if (niveau == 1)
+    {
+        couleur_mur = VERT;
+    }
+
+    //Murs orange pour le niveau moyen
+    else if (niveau == 2)
+    {
+        couleur_mur = ORANGE;
+    }
+
+    //Murs rouges pour le niveau difficile
+    else if (niveau == 3)
+    {
+        couleur_mur = ROUGE;
+    }
+
+   
     // Dessiner les bordures
     for (int i{0}; i < plateau.width; i++)
     {
@@ -87,7 +117,22 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
     {
         for (int i{0}; i < plateau.width; i++)
         {
-            std::cout << grille[j][i];
+            //Appliquer la couleur aux murs
+            if (grille[j][i] == '#')
+            {
+                std::cout << couleur_mur << grille[j][i] << NORMAL ;
+            }
+
+            //Faire un serpent rose
+            else if (grille[j][i] == 'o' || grille[j][i] == 'O')
+            {
+                std::cout << ROSE << grille[j][i] << NORMAL ;
+            }
+
+            else 
+            {
+                std::cout << grille[j][i];
+            }
         }
         std::cout << '\n';
     }
