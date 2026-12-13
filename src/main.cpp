@@ -1,5 +1,6 @@
 #include <chrono> //pour gérer les durées, vitesse du jeu
 #include <iostream> 
+#include <vector>
 #include <thread> //pour mettre le programme en pause (sleep_for)
 #include <optional> //si une touche a été préssée ou non
 #include <cstdlib> //pour utiliser std::srand
@@ -14,6 +15,7 @@
 #include "Modificateurs.hpp"
 #include "Scores.hpp"
 #include "Enemy.hpp"
+#include "Outils.hpp"
 
 
 int main() {
@@ -45,7 +47,7 @@ int main() {
 
 
     //On demande si l'utilisateur veut des murs intérieurs
-    std::cout << "Voulez-vous des murs intérieurs ?" << "\n"
+    std::cout << "Voulez-vous des murs interieurs ?" << "\n"
     << "1. Oui" << "\n"
     << "2. Non" << "\n";
     
@@ -64,17 +66,17 @@ int main() {
 
 
     Plateau plateau;
+    int niveau = 0;
 
     //Plateau avec murs intérieurs :
     if (obstacles == 1)
     {
         //Choix du niveau de difficulté
-        std::cout << "Quel niveau de difficulté voulez-vous ?" << "\n"
+        std::cout << "Quel niveau de difficulte voulez-vous ?" << "\n"
         << "1. Facile" << "\n"
         << "2. Moyen" << "\n"
         << "3. Difficile" << "\n";    
             
-        int niveau;
         std::cin >> niveau;
             
         while (std::cin.fail() || (niveau !=1 && niveau != 2 && niveau !=3))
@@ -121,8 +123,8 @@ int main() {
 
 
     //Vitesse réglable
-    std::cout << "Quel délai voulez-vous (minimum 50 et maximum 1000)" << "\n"
-    << "(150ms correspond à une vitesse classique)" << "\n"
+    std::cout << "Quel delai voulez-vous (minimum 50 et maximum 1000)" << "\n"
+    << "(150ms correspond a une vitesse classique)" << "\n"
     << "(Attention plus la valeur est petite, plus le serpent est rapide)" << "\n";
     
     int vitesse;
@@ -208,7 +210,7 @@ int main() {
         terminal_ctrl::set_cursor_position(1, 1);
 
         //Affiche le plateau
-        draw(plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present);
+        draw(plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present, niveau);
         //Affiche le score 
         std::cout << "Score : " << snake.score << '\n';
         std::cout << "Appuyez sur Echap pour quitter\n";
@@ -219,10 +221,6 @@ int main() {
         {
             std::cout << "PAUSE - Appuyez sur ESPACE pour reprendre\n";
         }
-
-
-        //Pour éviter un démi-tour en plusieurs étapes dans 1 seule frame
-        Direction ancienne_direction = snake.direction;
 
         // Vide toutes les touches en attente sans bloquer la boucle de jeu
         while (std::optional<terminal_ctrl::KeyCode> const key 
@@ -270,25 +268,25 @@ int main() {
                 if (choix_controles == 1)
                 {
                     //Déplacer vers le haut sans demi-tour
-                    if (*key == terminal_ctrl::KeyCode::KEY_UP && ancienne_direction != Direction::Down) 
+                    if (*key == terminal_ctrl::KeyCode::KEY_UP && snake.direction != Direction::Down) 
                     {
                         changer_dir(snake, Direction::Up);
                     }
 
                     //Déplacer vers le bas sans demi-tour
-                    if (*key == terminal_ctrl::KeyCode::KEY_DOWN && ancienne_direction != Direction::Up) 
+                    if (*key == terminal_ctrl::KeyCode::KEY_DOWN && snake.direction != Direction::Up) 
                     {
                         changer_dir(snake, Direction::Down);
                     }
 
                     //Déplacer vers la gauche sans demi-tour
-                    if (*key == terminal_ctrl::KeyCode::KEY_LEFT && ancienne_direction != Direction::Right) 
+                    if (*key == terminal_ctrl::KeyCode::KEY_LEFT && snake.direction != Direction::Right) 
                     {
                         changer_dir(snake, Direction::Left);
                     }
 
                     //Déplacer vers la droite sans demi-tour
-                    if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && ancienne_direction != Direction::Left) 
+                    if (*key == terminal_ctrl::KeyCode::KEY_RIGHT && snake.direction != Direction::Left) 
                     {
                         changer_dir(snake, Direction::Right);
                     }
@@ -298,25 +296,25 @@ int main() {
                 else
                 {
                     //Déplacer vers le haut sans demi-tour
-                    if ( (*key == terminal_ctrl::KeyCode::KEY_Z || *key == terminal_ctrl::KeyCode::KEY_z) && ancienne_direction != Direction::Down) 
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_Z || *key == terminal_ctrl::KeyCode::KEY_z) && snake.direction != Direction::Down) 
                     {
                         changer_dir(snake, Direction::Up);
                     }
 
                     //Déplacer vers le bas sans demi-tour
-                    if ( (*key == terminal_ctrl::KeyCode::KEY_S || *key == terminal_ctrl::KeyCode::KEY_s) && ancienne_direction != Direction::Up) 
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_S || *key == terminal_ctrl::KeyCode::KEY_s) && snake.direction != Direction::Up) 
                     {
                         changer_dir(snake, Direction::Down);
                     }
 
                     //Déplacer vers la gauche sans demi-tour
-                    if ( (*key == terminal_ctrl::KeyCode::KEY_Q || *key == terminal_ctrl::KeyCode::KEY_q) && ancienne_direction != Direction::Right) 
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_Q || *key == terminal_ctrl::KeyCode::KEY_q) && snake.direction != Direction::Right) 
                     {
                         changer_dir(snake, Direction::Left);
                     }
 
                     //Déplacer vers la droite sans demi-tour
-                    if ( (*key == terminal_ctrl::KeyCode::KEY_D || *key == terminal_ctrl::KeyCode::KEY_d) && ancienne_direction != Direction::Left) 
+                    if ( (*key == terminal_ctrl::KeyCode::KEY_D || *key == terminal_ctrl::KeyCode::KEY_d) && snake.direction != Direction::Left) 
                     {
                         changer_dir(snake, Direction::Right);
                     }
@@ -363,7 +361,7 @@ int main() {
             }
 
             //Si le serpent a mangé le modificateur
-            if (modif_present == true && eat_modif(nv_tete, modif) == true)
+            if (modif_present == true && mange_position(nv_tete, modif) == true)
             {
                 modif_actif = type_modif;
                 fin_modif = std::chrono::steady_clock::now() + std::chrono::seconds(20);
@@ -388,20 +386,10 @@ int main() {
             }
 
             //Vérification des collisions avec l'effet fantôme
-            if (modif_actif == 1)
+            if (modif_actif != 1)
             {
                 // Le fantôme traverse les murs intérieurs et son corps
                 if (collision_mur(plateau, nv_tete) == true || collision_serpent(snake, nv_tete) == true)
-                {
-                    running = false;
-                }
-            }
-
-            //S'il y a collision sans l'effet fantôme
-            else
-            {
-                if (collision_mur(plateau, nv_tete) == true ||
-                    collision_serpent(snake, nv_tete) == true)
                 {
                     running = false;
                 }
@@ -411,7 +399,7 @@ int main() {
             if (running != false) 
             {
                 //Gestion de la nourriture et déplacement s'il mange
-                if (eat_food(nv_tete, food) == true)
+                if (mange_position(nv_tete, food) == true)
                 {
                     if (snake.body[snake.body.size() - 1] == nv_tete && modif_actif != 0)
                     {
@@ -459,7 +447,7 @@ int main() {
                 enemy = deplacement_enemy(plateau, enemy);
 
                 // Vérification de la collision avec le serpent
-                if (collision_enemy(enemy, snake) == true)
+                if (est_sur_serpent(enemy, snake) == true)
                 {
                     running = false;
                 }

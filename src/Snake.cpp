@@ -105,6 +105,7 @@ bool collision_serpent(Snake const& snake, Position pos)
 }
 
 
+
 //Faire grandir le serpent
 void grandir_serpent(Snake& snake)
 {
@@ -115,7 +116,12 @@ void grandir_serpent(Snake& snake)
 }
 
 
-//Murs extérieurs traversables
+
+
+
+
+//Amélioration : 
+
 void teleportation (Position& nv_pos_tete, Plateau const& plateau)
 {
     //Traverse le mur de gauche

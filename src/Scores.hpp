@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 std::vector<int> lire_scores();
 
 void sauvegarder_score(int score_now, std::vector<int>& scores);

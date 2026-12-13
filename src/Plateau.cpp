@@ -3,15 +3,14 @@
 #include <cstdlib>
 #include <string>
 
-#include "Plateau.hpp"
-#include "Snake.hpp"
-
-
 const std::string VERT = "\033[32m";
 const std::string ORANGE = "\033[38;5;208m";
 const std::string ROUGE = "\033[31m";
 const std::string ROSE = "\033[38;5;213m";
 const std::string NORMAL = "\033[0m";
+
+#include "Plateau.hpp"
+#include "Snake.hpp"
 
 
 //Affichage du plateau de jeu + Déplacement en temps réel
@@ -31,17 +30,11 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
         std::vector<char>(plateau.width, ' ')
     );
 
-    //Couleur des murs : 
-    std::string couleur_mur;
-
-    //Murs verts pour le niveau facile
-    if (niveau == 1)
-    {
-        couleur_mur = VERT;
-    }
+    //Couleur des murs par défaut (pour le niveau facile et sans les murs intérieurs): 
+    std::string couleur_mur = VERT;
 
     //Murs orange pour le niveau moyen
-    else if (niveau == 2)
+    if (niveau == 2)
     {
         couleur_mur = ORANGE;
     }
@@ -152,25 +145,27 @@ bool collision_mur(Plateau const& plateau, Position pos)
 //Si on veut choisir les dimensions :
 Plateau choix_dim ()
 {
+    std::cout << "Entrez la largeur du plateau (minimum 10) : ";
     int largeur;
     std::cin >> largeur;
 
     while (std::cin.fail() || largeur < 10)
     {
         std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cin.ignore(1000, '\n');
 
         std::cout << "Entrez une largeur valide (minimum 10) : ";
         std::cin >> largeur;
     }
     
+    std::cout << "Entrez la hauteur du plateau (minimum 10) : ";
     int hauteur;
     std::cin >> hauteur;
 
     while (std::cin.fail() || hauteur < 10)
     {
         std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cin.ignore(1000, '\n');
 
         std::cout << "Entrez une hauteur valide (minimum 10) : ";
         std::cin >> hauteur;

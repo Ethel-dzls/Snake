@@ -10,7 +10,7 @@
 //Lire les scores enregistrés
 std::vector<int> lire_scores()	
 {
-    std::ifstream fichier_scores (".src/Scores.txt");
+    std::ifstream fichier_scores ("./src/Scores.txt");
     std::vector<int> scores;
 
     //S'il ne peut pas ouvrir le fichier, il renverra un vecteur vide
@@ -34,7 +34,7 @@ std::vector<int> lire_scores()
 void sauvegarder_score(int score_now, std::vector<int>& scores)
 {
     //On ouvre le fichier pour rajouter une ligne
-    std::ofstream fichier_scores(".src/Scores.txt", std::ios::app);
+    std::ofstream fichier_scores("./src/Scores.txt", std::ios::app);
 
     //S'il ne peut pas ouvrir le fichier, il se passe rien
     if (fichier_scores.is_open() == false)
@@ -46,8 +46,8 @@ void sauvegarder_score(int score_now, std::vector<int>& scores)
     else 
     {
         scores.push_back(score_now);
-        fichier_scores << score_now;
         fichier_scores << "\n";
+        fichier_scores << score_now;
     } 
 }
 
@@ -80,7 +80,7 @@ void afficher_scores(int score_now, std::vector<int> const& scores)
 
     //On affiche le score actuel et son rang
     std::cout << "Votre score est de : " << score_now <<"." << "\n"
-    << "Vous êtes " << rang <<"e." << "\n";
+    << "Vous etes " << rang <<"e." << "\n";
     
     //On affiche le meilleur score
     std::cout << "Le meilleur score est de : " << scores[0] <<"." << "\n";
