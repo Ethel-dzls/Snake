@@ -203,23 +203,33 @@ int main() {
     //Etat du jeu
     bool running {true};
 
+    // On efface l'écran une seule fois au début de la partie
+    terminal_ctrl::clear_screen();
+
     while (running == true) 
     {
-        //Efface l'écran et replace le curseur en haut à gauche
-        terminal_ctrl::clear_screen();
-        terminal_ctrl::set_cursor_position(1, 1);
-
-        //Affiche le plateau
+        // Affiche le plateau
         draw(plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present, niveau);
-        //Affiche le score 
-        std::cout << "Score : " << snake.score << '\n';
-        std::cout << "Appuyez sur Echap pour quitter\n";
+       
+        // Affichage du score sous le plateau
+        terminal_ctrl::set_cursor_position(plateau.height + 1, 1);
+        std::cout << "Score : " << snake.score << "          ";
 
+        // Affichage des commandes
+        terminal_ctrl::set_cursor_position(plateau.height + 2, 1);
+        std::cout << "Appuyez sur Echap pour quitter          ";
 
-        //Si le jeu est en pause
+        // Affichage de la pause
+        terminal_ctrl::set_cursor_position(plateau.height + 3, 1);
+
         if (pause == true)
         {
-            std::cout << "PAUSE - Appuyez sur ESPACE pour reprendre\n";
+            std::cout << "PAUSE - Appuyez sur ESPACE pour reprendre          ";
+        }
+        else
+        {
+            // On efface l'ancien message de pause s'il était affiché
+            std::cout << "                                                  ";
         }
 
         // Vide toutes les touches en attente sans bloquer la boucle de jeu
