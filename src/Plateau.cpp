@@ -32,11 +32,17 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
         std::vector<char>(plateau.width, ' ')
     );
 
-    //Couleur des murs par défaut (pour le niveau facile et sans les murs intérieurs): 
-    std::string couleur_mur = VERT;
+    //Couleur des murs : 
+    std::string couleur_mur;
+
+    //Murs verts pour le niveau facile
+    if (niveau == 1)
+    {
+        couleur_mur = VERT;
+    }
 
     //Murs orange pour le niveau moyen
-    if (niveau == 2)
+    else if (niveau == 2)
     {
         couleur_mur = ORANGE;
     }
@@ -108,53 +114,29 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
 
 
     // Afficher la grille
-    
-    // On sauvegarde la grille de la frame précédente
-    static std::vector<std::vector<char>> ancienne_grille;
-    static bool premiere_frame = true;
-
-    // Si les dimensions ont changé, on force un nouvel affichage complet
-    if (ancienne_grille.size() != grille.size() ||
-        (ancienne_grille.size() > 0 &&
-         ancienne_grille[0].size() != grille[0].size()))
-    {
-        premiere_frame = true;
-    }
-
-    // On parcourt toutes les cases de la grille actuelle
     for (int j{0}; j < plateau.height; j++)
     {
         for (int i{0}; i < plateau.width; i++)
         {
-            // On affiche uniquement les cases qui ont changé
-            if (premiere_frame == true || grille[j][i] != ancienne_grille[j][i])
+            //Appliquer la couleur aux murs
+            if (grille[j][i] == '#')
             {
-                // On place le curseur sur la case à modifier
-                terminal_ctrl::set_cursor_position(j + 1, i + 1);
+                std::cout << couleur_mur << grille[j][i] << NORMAL ;
+            }
 
-                // On applique la couleur correspondante
-                if (grille[j][i] == '#')
-                {
-                    std::cout << couleur_mur << grille[j][i] << NORMAL;
-                }
-                else if (grille[j][i] == 'o' || grille[j][i] == 'O')
-                {
-                    std::cout << ROSE << grille[j][i] << NORMAL;
-                }
-                else
-                {
-                    std::cout << grille[j][i];
-                }
+            //Faire un serpent rose
+            else if (grille[j][i] == 'o' || grille[j][i] == 'O')
+            {
+                std::cout << ROSE << grille[j][i] << NORMAL ;
+            }
+
+            else 
+            {
+                std::cout << grille[j][i];
             }
         }
+        std::cout << '\n';
     }
-
-    // On sauvegarde la grille actuelle pour la prochaine frame
-    ancienne_grille = grille;
-
-    // La prochaine frame ne sera plus la première
-    premiere_frame = false;
-
 }
 
 
