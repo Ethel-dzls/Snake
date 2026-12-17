@@ -272,8 +272,6 @@ La gestion de l'effet fantôme a également demandé une attention particulière
 
 ### 5.2. Génération de nourriture, de bonus et de l'ennemi
 
-### 5.2. Génération de nourriture, de bonus et de l'ennemi
-
 Une difficulté rencontrée concernait la génération aléatoire des éléments du jeu.
 
 Au départ, la génération reposait sur des tirages aléatoires successifs jusqu'à trouver une position qui respecte toutes les contraintes. Cependant, lorsque le plateau contenait beaucoup de murs ou que peu de cases restaient disponibles, cette méthode pouvait entraîner un nombre très important de tentatives, voire une boucle infinie si aucune position valide n'existait.
