@@ -22,6 +22,18 @@ int main() {
     //On initialise le générateur aléatoire
     std::srand(std::time(nullptr));
 
+    //On présente le jeu à l'utilisateur
+    std::cout << "Bienvenue dans Snake !" << "\n"
+    << "Le but du jeu est de faire grandir votre serpent (O pour la tete et o pour le corps) en mangeant la nourriture (*)."<< "\n"
+    << "Attention aux murs interieurs (#) et a l'ennemi (X) : les toucher entraine la fin de la partie !" << "\n"
+    << "Des bonus peuvent egalement apparaitre :" << "\n"
+    << "- G : empeche le serpent de grandir lorsqu'il mange." << "\n"
+    << "- F : permet de traverser les murs interieurs et le corps du serpent." << "\n"
+    << "- R : ralentit la vitesse du serpent." << "\n" << "\n"
+    << "Commandes :" << "\n"
+    << "- Appuyez sur Echap pour quitter." << "\n"
+    << "- Appuyez sur Espace pour mettre le jeu en pause." << "\n" << "\n";
+
     //Initialisation des éléments du jeu
 
     //On initialise le plateau
@@ -178,6 +190,13 @@ int main() {
     int modif_actif = -1;
     std::chrono::steady_clock::time_point fin_modif;
 
+    // On efface l'écran avant de commencer la partie
+    terminal_ctrl::clear_screen();
+    terminal_ctrl::set_cursor_position(1, 1);
+
+    //On dessine le plateau initial
+    std::vector<std::vector<char>> ancienne_grille = draw_init(plateau, snake, food, niveau);
+
     // Premier délai avant apparition
     std::chrono::steady_clock::time_point prochain_spawn_modif = std::chrono::steady_clock::now() + std::chrono::seconds(10 + std::rand() % 11);
 
@@ -205,20 +224,10 @@ int main() {
 
     while (running == true) 
     {
-        //Efface l'écran et replace le curseur en haut à gauche
-        terminal_ctrl::clear_screen();
-        terminal_ctrl::set_cursor_position(1, 1);
-
-        //Affiche le plateau
-        draw(plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present, niveau);
-        //Affiche le score 
-        std::cout << "Score : " << snake.score << '\n';
-        std::cout << "Appuyez sur Echap pour quitter\n";
-
-
         //Si le jeu est en pause
         if (pause == true)
         {
+            terminal_ctrl::set_cursor_position(1, plateau.height + 2);
             std::cout << "PAUSE - Appuyez sur ESPACE pour reprendre\n";
         }
 
@@ -452,6 +461,10 @@ int main() {
                     running = false;
                 }
             }
+
+            //On modifie ce qui a changé uniquement
+            draw(ancienne_grille, plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present, niveau);
+
         }
         
 
@@ -465,6 +478,8 @@ int main() {
     terminal_ctrl::clear_screen();
 
     std::cout << "Game Over !\n";
+    //Affiche le score 
+    std::cout << "Score : " << snake.score << '\n';
 
     //Gestion des scores
     std::vector<int> scores = lire_scores();

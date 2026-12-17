@@ -24,8 +24,9 @@ const std::string NORMAL = "\033[0m";
 // Les modificateurs sont : 'G' = gèle, 'F' = fantôme et 'R' = ralentisseur
 // 'X' représente l'ennemi
 
-//Elle prend en compte les améliorations (murs intérieurs) 
-void draw(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present, Position const& enemy, bool enemy_present, int niveau)
+
+//Dessiner le plateau initial
+std::vector<std::vector<char>> draw_init(Plateau const& plateau, Snake const& snake, Position const& food, int niveau)
 {
     std::vector<std::vector<char>> grille(
         plateau.height,
@@ -87,32 +88,6 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
     grille[food.y][food.x] = '*';
 
 
-    // Dessiner le modificateur s'il est présent
-    //G = gèle, F = fantôme et R = ralentisseur
-    if (modif_present == true)
-    {
-        if (type_modif == 0)
-        {
-            grille[modif.y][modif.x] = 'G';
-        }
-        else if (type_modif == 1)
-        {
-            grille[modif.y][modif.x] = 'F';
-        }
-        else if (type_modif == 2)
-        {
-            grille[modif.y][modif.x] = 'R';
-        }
-    }
-
-
-    // Dessiner l'ennemi s'il est présent
-    if (enemy_present == true)
-    {
-        grille[enemy.y][enemy.x] = 'X';
-    }
-
-
     // Afficher la grille
     for (int j{0}; j < plateau.height; j++)
     {
@@ -137,7 +112,133 @@ void draw(Plateau const& plateau, Snake const& snake, Position const& food, Posi
         }
         std::cout << '\n';
     }
+
+    return grille;
 }
+
+
+//Modifier uniquement les cases qui ont changé
+void draw(std::vector<std::vector<char>>& ancienne_grille, Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, int type_modif, bool modif_present, Position const& enemy, bool enemy_present, int niveau)
+{
+    //On crée une nouvelle grille de la taille du plateau
+    std::vector<std::vector<char>> nv_grille(plateau.height,std::vector<char>(plateau.width, ' '));
+
+    //Couleur des murs : 
+    std::string couleur_mur;
+
+    //Murs verts pour le niveau facile (et sans murs intérieurs)
+    if (niveau == 1)
+    {
+        couleur_mur = VERT;
+    }
+
+    //Murs orange pour le niveau moyen
+    else if (niveau == 2)
+    {
+        couleur_mur = ORANGE;
+    }
+
+    //Murs rouges pour le niveau difficile
+    else if (niveau == 3)
+    {
+        couleur_mur = ROUGE;
+    }
+
+   
+    // Dessiner les bordures
+    for (int i{0}; i < plateau.width; i++)
+    {
+        nv_grille[0][i] = '#';
+        nv_grille[plateau.height - 1][i] = '#';
+    }
+
+    for (int j{0}; j < plateau.height; j++)
+    {
+        nv_grille[j][0] = '#';
+        nv_grille[j][plateau.width - 1] = '#';
+    }
+
+    // Dessiner les murs intérieurs
+    for (Position mur : plateau.murs)
+    {
+        nv_grille[mur.y][mur.x] = '#';
+    }
+
+    
+    // Dessiner le serpent
+    nv_grille[snake.body[0].y][snake.body[0].x] = 'O';
+
+    for (int i{1}; i < snake.body.size(); i++)
+    {
+        nv_grille[snake.body[i].y][snake.body[i].x] = 'o';
+    }
+
+
+    // Dessiner la nourriture
+    nv_grille[food.y][food.x] = '*';
+
+
+    // Dessiner le modificateur s'il est présent
+    //G = gèle, F = fantôme et R = ralentisseur
+    if (modif_present == true)
+    {
+        if (type_modif == 0)
+        {
+            nv_grille[modif.y][modif.x] = 'G';
+        }
+        else if (type_modif == 1)
+        {
+            nv_grille[modif.y][modif.x] = 'F';
+        }
+        else if (type_modif == 2)
+        {
+            nv_grille[modif.y][modif.x] = 'R';
+        }
+    }
+
+
+    // Dessiner l'ennemi s'il est présent
+    if (enemy_present == true)
+    {
+        nv_grille[enemy.y][enemy.x] = 'X';
+    }
+
+
+    // Afficher la grille (redessiner uniquement ce qui a changé)
+
+    //On parcourt tous les éléments de la grille sauf ceux qui correspondent aux murs extérieurs
+    for (int j{1}; j < plateau.height - 1; j++)
+    {
+        for (int i{1}; i < plateau.width - 1; i++)
+        {
+            //Les cases à modifier
+            if (nv_grille[j][i] != ancienne_grille[j][i])
+            {
+                //On place le curseur à la bonne position
+                terminal_ctrl::set_cursor_position(i + 1, j + 1);
+
+                //On affiche les nouveaux caractères 
+
+                //En rose pour le serpent
+                if (nv_grille[j][i] == 'o' || nv_grille[j][i] == 'O')
+                {
+                    std::cout << ROSE << nv_grille[j][i] << NORMAL ;
+                }
+                
+                //Couleur normale pour les autres 
+                else 
+                {
+                    std::cout << nv_grille[j][i];
+                }
+                
+               
+                //On actualise la grille
+                ancienne_grille[j][i] = nv_grille[j][i];
+            }
+        }
+    }
+}
+
 
 
 //Tester la collision avec le mur
