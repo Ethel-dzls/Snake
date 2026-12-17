@@ -47,7 +47,9 @@ Snake/
     ├── Scores.hpp
     ├── Scores.cpp
     ├── Enemy.hpp
-    └── Enemy.cpp
+    ├── Enemy.cpp
+    ├── Outils.hpp
+    └── Outils.cpp
 ```
 
 La bibliothèque `terminal_ctrl` est récupérée automatiquement par CMake.
@@ -103,13 +105,11 @@ Le corps est représenté par un `std::vector<Position>`. La première position 
 
 ### 3.4. Food.hpp et Food.cpp
 
-Ces fichiers gèrent la nourriture.
+La nourriture apparaît sur une case libre et accessible du plateau. Elle ne doit pas être placée sur le serpent, sur un mur ou sur une case inaccessible.
 
-La nourriture apparaît sur une case libre du plateau. Elle ne doit pas être placée sur le serpent, sur un mur ou sur une case qui n'est pas accessible.
+La génération de sa position est réalisée grâce à la fonction `spawn_position()` définie dans `Outils.cpp`.
 
-Lorsqu'il mange, le serpent grandit et son score augmente.
-
-Une nouvelle position est ensuite générée pour la nourriture.
+Lorsqu'il mange, le serpent grandit et son score augmente. Une nouvelle position est ensuite générée pour la nourriture.
 
 ### 3.5. Menu.hpp et Menu.cpp
 
@@ -130,6 +130,8 @@ Trois types de modificateurs ont été réalisés (voir leur fonctionnalité dan
 
 Les modificateurs apparaissent à intervalles de temps variables. Leur type est choisi aléatoirement et leur effet dure 20 secondes.
 
+La génération de leur position utilise également la fonction `spawn_position()`, en excluant notamment la case occupée par la nourriture.
+
 ### 3.7. Enemy.hpp et Enemy.cpp
 
 Ces fichiers gèrent l'ennemi, qui constitue une difficulté supplémentaire.
@@ -140,7 +142,22 @@ Il se déplace ensuite aléatoirement, d'une case à la fois, sans traverser les
 
 Si le serpent entre en collision avec l'ennemi, la partie se termine. De même, si l'ennemi entre en collision avec une partie du serpent, le joueur perd.
 
-### 3.8. Scores.hpp et Scores.cpp
+La position d'apparition de l'ennemi est également générée à l'aide de `spawn_position()`. Les cases occupées par le serpent, la nourriture et un éventuel modificateur sont exclues.
+
+### 3.8. Outils.hpp et Outils.cpp
+
+Ces fichiers regroupent des fonctions utilisées par plusieurs éléments du jeu.
+
+Ils permettent notamment :
+- De vérifier si une position correspond à une partie du serpent.
+- De vérifier si une position est accessible depuis la tête du serpent, en tenant compte des murs et du corps du serpent.
+- De générer une position aléatoire valide pour la nourriture, les modificateurs et l'ennemi.
+
+La fonction `spawn_position()` parcourt les cases intérieures du plateau et conserve uniquement celles qui respectent les contraintes de placement. Elle choisit ensuite aléatoirement une position parmi les cases valides.
+
+Si aucune position n'est disponible, elle renvoie une position invalide {-1, -1}.
+
+### 3.9. Scores.hpp et Scores.cpp
 
 Ces fichiers permettent de gérer les scores enregistrés entre les parties.
 
@@ -153,7 +170,7 @@ Trois opérations principales sont réalisées :
 
 À la fin d'une partie, le programme affiche le score obtenu, le rang du joueur et le meilleur score enregistré.
 
-### 3.9. main.cpp
+### 3.10. main.cpp
 
 Le fichier `main.cpp` contient le déroulement général du jeu.
 
@@ -166,6 +183,8 @@ La partie se déroule ensuite dans une boucle principale qui :
 4. Gère l'apparition et les effets des modificateurs.
 5. Gère l'apparition et le déplacement de l'ennemi.
 6. Attend le délai correspondant à la vitesse choisie avant de passer à la frame suivante.
+
+Le programme vérifie également si une position valide est disponible lors de la génération de la nourriture, des modificateurs et de l'ennemi. Si aucun emplacement n'est disponible, l'élément concerné n'est pas ajouté à la partie. Si aucune position n'est disponible pour la nourriture, la partie se termine.
 
 Lorsque la partie se termine, le terminal est restauré et le score est enregistré puis affiché avec le classement.
 
@@ -207,7 +226,7 @@ Les déplacements du serpent et de l'ennemi sont interrompus. Les durées des ef
 
 ### 4.6. Modificateurs temporaires
 
-Des modificateurs apparaissent et permettent, s'il sont mangés par le serpent, de modifier temporairement les règles du jeu.
+Des modificateurs apparaissent et permettent, s'ils sont mangés par le serpent, de modifier temporairement les règles du jeu.
 
 Voici les 3 modificateurs possibles : 
 
@@ -229,6 +248,14 @@ Les scores sont conservés dans un fichier texte afin de rester disponibles apr�
 
 Un classement est calculé à chaque fin de partie et le meilleur score est affiché.
 
+### 4.9. Génération des éléments
+
+La génération de la nourriture, des modificateurs et de l'ennemi prend en compte les contraintes du plateau.
+
+Les éléments apparaissent uniquement sur des cases libres et accessibles, sans chevaucher les autres éléments du jeu.
+
+Si aucune position valide n'est disponible, le programme évite de relancer indéfiniment la génération aléatoire. La fonction de génération renvoie alors une position invalide, qui est détectée par le programme.
+
 ## 5. Difficultés rencontrées et solutions apportées
 
 Plusieurs difficultés ont été rencontrées au cours du développement.
@@ -243,11 +270,23 @@ Les différentes vérifications ont donc été séparées dans des fonctions dé
 
 La gestion de l'effet fantôme a également demandé une attention particulière : lorsque cet effet est actif, certaines collisions ne doivent plus provoquer la fin de la partie.
 
-### 5.2. Génération de nourriture et de bonus
+### 5.2. Génération de nourriture, de bonus et de l'ennemi
 
-La génération aléatoire devait respecter plusieurs contraintes : les éléments ne doivent pas apparaître sur le serpent, dans un mur ou sur une case inaccessible.
+### 5.2. Génération de nourriture, de bonus et de l'ennemi
 
-Pour cela, des vérifications de positions libres et d'accessibilité ont été mises en place.
+Une difficulté rencontrée concernait la génération aléatoire des éléments du jeu.
+
+Au départ, la génération reposait sur des tirages aléatoires successifs jusqu'à trouver une position qui respecte toutes les contraintes. Cependant, lorsque le plateau contenait beaucoup de murs ou que peu de cases restaient disponibles, cette méthode pouvait entraîner un nombre très important de tentatives, voire une boucle infinie si aucune position valide n'existait.
+
+Pour résoudre ce problème, j'ai créé une fonction commune `spawn_position()` dans `Outils.cpp`.
+
+Au lieu de tirer des positions au hasard jusqu'à en trouver une bonne, cette fonction parcourt toutes les cases intérieures du plateau et conserve uniquement les positions valides. Elle choisit ensuite aléatoirement une position parmi celles-ci.
+
+Si aucune position ne convient, elle renvoie `{-1, -1}`. Le programme peut alors détecter cette situation et éviter de rester bloqué dans une boucle infinie.
+
+Cette fonction est utilisée pour générer la nourriture, les modificateurs et l'ennemi, en tenant compte des positions déjà occupées par les autres éléments.
+
+Cette solution permet de rendre la génération plus fiable, notamment lorsque le plateau est presque entièrement occupé ou contient de nombreux murs.
 
 ### 5.3. Gestion du temps
 

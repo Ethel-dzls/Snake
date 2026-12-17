@@ -22,8 +22,7 @@ bool est_sur_serpent(Position const& pos, Snake const& snake)
 
 // Vérifier si une position est accessible depuis la tête du serpent
 
-bool est_accessible(Position const& depart, Position const& arrivee,
-                    Plateau const& plateau, Snake const& snake)
+bool est_accessible(Position const& depart, Position const& arrivee, Plateau const& plateau, Snake const& snake)
 {
     std::vector<Position> a_verifier;
     std::vector<Position> visites;
@@ -58,8 +57,10 @@ bool est_accessible(Position const& depart, Position const& arrivee,
 
             // Vérifier si la case a déjà été visitée
 
-            for (Position visite : visites)
+            for (int i{0}; i < visites.size(); i++)
             {
+                Position visite = visites[i];
+                
                 if (voisin == visite)
                 {
                     deja_visite = true;
@@ -91,35 +92,49 @@ bool est_accessible(Position const& depart, Position const& arrivee,
 
 // Générer une position libre et accessible
 
-Position spawn_position(Plateau const& plateau, Snake const& snake,
-                        std::vector<Position> const& positions_interdites)
+
+Position spawn_position(Plateau const& plateau, Snake const& snake, std::vector<Position> const& positions_interdites)
 {
-    Position pos;
+    std::vector<Position> positions_valides;
 
-    bool position_interdite;
-
-    do
+    // Parcourir les cases intérieures du plateau
+    for (int y{1}; y < plateau.height - 1; y++)
     {
-        pos.x = 1 + std::rand() % (plateau.width - 2);
-        pos.y = 1 + std::rand() % (plateau.height - 2);
-
-        position_interdite = false;
-
-        for (Position interdite : positions_interdites)
+        for (int x{1}; x < plateau.width - 1; x++)
         {
-            if (pos == interdite)
+            Position pos{x, y};
+
+            bool position_interdite = false;
+
+            for (int i{0}; i < positions_interdites.size(); i++)
             {
-                position_interdite = true;
+                Position interdite = positions_interdites[i];
+
+                if (pos == interdite)
+                {
+                    position_interdite = true;
+                }
+            }
+
+            if (est_sur_serpent(pos, snake) == false && plateau.est_un_mur(pos) == false && position_interdite == false && est_accessible(snake.body[0], pos, plateau, snake))
+            {
+                positions_valides.push_back(pos);
             }
         }
+    }
 
-    } while (est_sur_serpent(pos, snake) ||
-             plateau.est_un_mur(pos) ||
-             est_accessible(snake.body[0], pos, plateau, snake) == false ||
-             position_interdite);
+    // Vérifier qu'il existe au moins une position valide
+    if (positions_valides.empty())
+    {
+        return {-1, -1};
+    }
 
-    return pos;
+    // Choisir une position valide au hasard
+    int indice = std::rand() % positions_valides.size();
+
+    return positions_valides[indice];
 }
+
 
 
 // Vérifier si le serpent atteint un objet

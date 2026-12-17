@@ -176,6 +176,12 @@ int main() {
 
     //On initialise la nourriture
     Position food = spawn_food(plateau, snake);
+    //Si aucune position n'est possible
+    if (food.x == -1 && food.y == -1)
+    {
+        std::cout << "Aucune position disponible pour la nourriture." << "\n";
+        return 0;
+    }
 
     //On initalise l'ennemi
     Position enemy{0, 0};
@@ -340,11 +346,20 @@ int main() {
         if (pause == false)
         {
             // Apparition d'un nouveau modificateur
-            if (modif_present == false && modif_actif == -1 && std::chrono::steady_clock::now() >= prochain_spawn_modif)
+            if (modif_present == false && modif_actif == -1 &&
+                std::chrono::steady_clock::now() >= prochain_spawn_modif)
             {
                 type_modif = choix_modif();
                 modif = spawn_modif(plateau, snake, food);
-                modif_present = true;
+
+                if (modif.x != -1 || modif.y != -1)
+                {
+                    modif_present = true;
+                }
+
+                // Prévoir la prochaine tentative
+                prochain_spawn_modif = std::chrono::steady_clock::now()
+                    + std::chrono::seconds(10 + std::rand() % 11);
             }
 
 
@@ -353,7 +368,17 @@ int main() {
                 std::chrono::steady_clock::now() >= apparition_enemy)
             {
                 enemy = spawn_enemy(plateau, snake, food, modif, modif_present);
-                enemy_present = true;
+                
+                if (enemy.x != -1 || enemy.y != -1)
+                {
+                    enemy_present = true;
+                }
+                //Si aucune position n'est disponible, l'ennemi ne sera pas ajouté à la partie
+                else
+                {
+                    // Pour pas le faire à chaque frame
+                    apparition_enemy = std::chrono::steady_clock::time_point::max();
+                }
             }
 
 
@@ -435,6 +460,11 @@ int main() {
 
                         // On génère une nouvelle nourriture
                         food = spawn_food(plateau, snake);
+                        //Si aucun emplacement disponible
+                        if (food.x == -1 && food.y == -1)
+                        {
+                            running = false;
+                        }
                     }
                 }
 
@@ -462,9 +492,13 @@ int main() {
                 }
             }
 
-            //On modifie ce qui a changé uniquement
-            draw(ancienne_grille, plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present, niveau);
-
+            //Pour qu'il n'y ait pas d'erreur si jamais il y a un élément qu'on n'a pas pu placer (dont de coordonnées (-1, -1))
+            if (running == true)
+            {
+               //On modifie ce qui a changé uniquement
+                draw(ancienne_grille, plateau, snake, food, modif, type_modif, modif_present, enemy, enemy_present, niveau);
+            }
+            
         }
         
 

@@ -175,7 +175,10 @@ void draw(std::vector<std::vector<char>>& ancienne_grille, Plateau const& platea
 
 
     // Dessiner la nourriture
-    nv_grille[food.y][food.x] = '*';
+    if (food.x != -1 && food.y != -1)
+    {
+        nv_grille[food.y][food.x] = '*';
+    }
 
 
     // Dessiner le modificateur s'il est présent

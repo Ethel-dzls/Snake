@@ -22,9 +22,7 @@
 
 
 //Choisir la position initiale de l'ennemi
-Position spawn_enemy(Plateau const& plateau, Snake const& snake,
-                     Position const& food, Position const& modif,
-                     bool modif_present)
+Position spawn_enemy(Plateau const& plateau, Snake const& snake, Position const& food, Position const& modif, bool modif_present)
 {
     std::vector<Position> positions_interdites;
 
