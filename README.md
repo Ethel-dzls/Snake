@@ -259,8 +259,8 @@ Un point important a été de faire en sorte que la pause suspende réellement l
 
 ### 5.4. Clignotement
 
-Problème : Au début, le plateau clignotait à chaque déplacement du serpent. Cela était dû à l'effacement complet du terminal (clear_screen()), suivi du réaffichage de toute la grille à chaque tour de boucle.
+Problème : Au début, le plateau clignotait à chaque déplacement du serpent. Cela était dû à l'effacement complet du terminal (`<clear_screen()>`), suivi du réaffichage de toute la grille à chaque tour de boucle.
 
-Solution : Pour éviter ce clignotement, j'ai modifié le système d'affichage afin de ne plus redessiner toute la grille à chaque tour. Une première fonction, draw_init(), initialise et affiche le plateau au début de la partie. Ensuite, la fonction draw() compare la nouvelle grille avec celle du tour précédent, conservée dans un tableau, et ne réaffiche que les cases dont le contenu a changé.
+Solution : Pour éviter ce clignotement, j'ai modifié le système d'affichage afin de ne plus redessiner toute la grille à chaque tour. Une première fonction, `<draw_init()>`, initialise et affiche le plateau au début de la partie. Ensuite, la fonction `<draw()>` compare la nouvelle grille avec celle du tour précédent, conservée dans un tableau, et ne réaffiche que les cases dont le contenu a changé.
 
-Pour cela, le curseur est repositionné directement sur les cases concernées grâce à terminal_ctrl::set_cursor_position().
+Pour cela, le curseur est repositionné directement sur les cases concernées grâce à `<terminal_ctrl::set_cursor_position()>`.
