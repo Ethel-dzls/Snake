@@ -73,7 +73,8 @@ D'autres fonctions permettent notamment :
 - De choisir les dimensions du plateau.
 - De sélectionner des dimensions prédéfinies.
 - De générer des murs intérieurs.
-- D'afficher le plateau, le serpent, la nourriture, les modificateurs et l'ennemi.
+- D'initialiser et d'afficher le plateau au début de la partie.
+- De mettre à jour l'affichage pendant la partie en ne redessinant que les cases dont le contenu a changé.
 - De vérifier les collisions avec les murs.
 
 Deux possibilités sont proposées pour les murs intérieurs : des configurations prédéfinies ou une génération aléatoire en fonction de la difficulté.
@@ -159,13 +160,12 @@ Le fichier `main.cpp` contient le déroulement général du jeu.
 Il commence par initialiser le générateur aléatoire, puis récupère les choix du joueur et initialise les différents éléments : plateau, serpent, nourriture, modificateurs et ennemi.
 
 La partie se déroule ensuite dans une boucle principale qui :
-1. Efface et redessine le terminal.
-2. Affiche le plateau et le score.
-3. Récupère les touches du clavier sans bloquer le programme.
-4. Gère les déplacements du serpent et les éventuelles collisions.
-5. Gère l'apparition et les effets des modificateurs.
-6. Gère l'apparition et le déplacement de l'ennemi.
-7. Attend le délai correspondant à la vitesse choisie avant de passer à la frame suivante.
+1. Récupère les touches du clavier sans bloquer le programme.
+2. Gère les déplacements du serpent et les éventuelles collisions.
+3. Met à jour l'affichage du plateau et du score en ne redessinant que les cases modifiées.
+4. Gère l'apparition et les effets des modificateurs.
+5. Gère l'apparition et le déplacement de l'ennemi.
+6. Attend le délai correspondant à la vitesse choisie avant de passer à la frame suivante.
 
 Lorsque la partie se termine, le terminal est restauré et le score est enregistré puis affiché avec le classement.
 
@@ -259,4 +259,8 @@ Un point important a été de faire en sorte que la pause suspende réellement l
 
 ### 5.4. Clignotement
 
-Je n'ai pas eu le temps de gérer le clignotement de l'affichage.
+Problème : Au début, le plateau clignotait à chaque déplacement du serpent. Cela était dû à l'effacement complet du terminal (clear_screen()), suivi du réaffichage de toute la grille à chaque tour de boucle.
+
+Solution : Pour éviter ce clignotement, j'ai modifié le système d'affichage afin de ne plus redessiner toute la grille à chaque tour. Une première fonction, draw_init(), initialise et affiche le plateau au début de la partie. Ensuite, la fonction draw() compare la nouvelle grille avec celle du tour précédent, conservée dans un tableau, et ne réaffiche que les cases dont le contenu a changé.
+
+Pour cela, le curseur est repositionné directement sur les cases concernées grâce à terminal_ctrl::set_cursor_position().
